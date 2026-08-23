@@ -60,6 +60,7 @@ O FinZ.ai ajuda pessoas a organizar objetivos financeiros de forma simples e pr√
 - React
 - TypeScript
 - Vite
+- Codex
 - React Router
 - Tailwind CSS
 - Lucide React
