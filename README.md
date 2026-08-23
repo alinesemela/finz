@@ -1,75 +1,95 @@
-# React + TypeScript + Vite
+# FinZ.ai — Educador Financeiro
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+O FinZ.ai ajuda pessoas a organizar objetivos financeiros de forma simples e prática.
 
-Currently, two official plugins are available:
+## Telas da aplicação
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+### Tema claro e tema escuro
 
-## React Compiler
+<p align="center">
+  <img src="./public/tema-claro.png.png" alt="Tela inicial do FinZ.ai no tema claro" width="48%" />
+  <img src="./public/tema-escuro.png.png" alt="Tela inicial do FinZ.ai no tema escuro" width="48%" />
+</p>
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### Histórico de simulações
 
-## Expanding the ESLint configuration
+<p align="center">
+  <img src="./public/historico.png.png" alt="Página de histórico de simulações" width="80%" />
+</p>
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### Resultado da simulação
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+<p align="center">
+  <img src="./public/resultado.png.png" alt="Página de resultado com insight financeiro e chat" width="80%" />
+</p>
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## O que o projeto faz
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- Coleta renda, custos fixos, gastos com lazer e objetivo financeiro.
+- Calcula quanto sobra por mês e quanto é necessário guardar para atingir a meta.
+- Gera um insight financeiro personalizado com IA.
+- Permite fazer perguntas sobre cada simulação.
+- Salva simulações e conversas no navegador para consulta posterior.
 
-```
+## Como executar a aplicação
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+1. Instale o [Node.js](https://nodejs.org/).
+2. Instale as dependências:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+   ```bash
+   npm install
+   ```
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+3. Crie o arquivo `.env` na raiz do projeto e informe sua chave da API Gemini:
 
+   ```env
+   VITE_GEMINI_API_KEY=sua_chave_aqui
+   VITE_GEMINI_MODEL=gemini-3.6-flash
+   ```
+
+4. Inicie a aplicação:
+
+   ```bash
+   npm run dev
+   ```
+
+5. Abra o endereço mostrado no terminal, normalmente `http://localhost:5173`.
+
+## Tecnologias utilizadas
+
+- React
+- TypeScript
+- Vite
+- React Router
+- Tailwind CSS
+- Lucide React
+- Google Gemini API
+- LocalStorage do navegador
+
+## Melhorias implementadas
+
+- Separação entre economia mensal disponível e o valor mensal necessário para a meta.
+- Histórico responsivo com detalhes e exclusão de simulações.
+- Chat integrado ao insight financeiro, com carregamento, erro e rolagem automática.
+- Simulações e conversas persistidas no `localStorage`.
+- IA recebe dados da simulação, insight e histórico da conversa para responder com contexto.
+
+## Fluxo principal
+
+1. O usuário preenche os dados financeiros e define uma meta.
+2. O FinZ calcula a economia mensal disponível e o valor necessário para alcançá-la.
+3. A IA gera o diagnóstico e plano de ação.
+4. O usuário conversa com a IA sobre aquela simulação.
+5. A simulação fica salva no histórico e pode ser aberta ou excluída.
+
+## Aprendizados do desafio
+
+Durante o desenvolvimento, pratiquei formulários em etapas, rotas com React Router, cálculos financeiros, integração com IA, persistência com `localStorage`, estados de carregamento/erro e responsividade com Tailwind CSS.
+
+## Comandos úteis
+
+```bash
+npm run build
+npm run lint
+npm run preview
 ```
