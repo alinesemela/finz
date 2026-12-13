@@ -1,111 +1,292 @@
-# FinZ.ai — Educador Financeiro
+<div align="center">
 
-O FinZ.ai ajuda a transformar uma meta financeira em um plano mensal simples. A pessoa informa renda, gastos, objetivo e prazo; o app calcula se o plano cabe no orçamento e usa o Gemini para criar um diagnóstico em linguagem acessível.
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:0D1117,50:8957E5,100:0D1117&height=190&section=header&text=FinZ.ai&fontSize=55&fontColor=ffffff&fontAlignY=38&desc=Seu%20futuro%20financeiro%20come%C3%A7a%20com%20planejamento&descAlignY=60&descSize=15"/>
 
-## Demonstração
+### 💜 Educação financeira com tecnologia e inteligência artificial.
 
-[Assista à demonstração do FinZ.ai no YouTube](https://youtu.be/jPzx6-ru_1k)
+Uma aplicação que transforma objetivos financeiros em simulações personalizadas, combinando cálculos determinísticos e inteligência artificial.
 
-[![Demonstração do FinZ.ai](https://img.youtube.com/vi/jPzx6-ru_1k/maxresdefault.jpg)](https://youtu.be/jPzx6-ru_1k)
+<br>
 
-## Como a aplicação funciona
+[![React](https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=white)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev/)
+[![Gemini](https://img.shields.io/badge/Google_Gemini-AI-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
+
+<br>
+
+[🎥 Demonstração](https://www.youtube.com/watch?v=jPzx6-ru_1k) • [💻 Repositório](https://github.com/alinesemela/finz)
+
+</div>
+
+---
+
+## 📌 Sobre o projeto
+
+O **FinZ.ai** é um educador financeiro desenvolvido para ajudar pessoas a compreender sua realidade financeira e planejar objetivos de maneira mais consciente.
+
+A aplicação permite informar renda, despesas, gastos variáveis e metas financeiras. Com essas informações, realiza cálculos para identificar possibilidades de economia e apresenta um diagnóstico complementado por inteligência artificial.
+
+O projeto nasceu da proposta de unir desenvolvimento web, educação financeira e inteligência artificial em uma solução prática e acessível.
+
+## 🎯 Objetivo
+
+Facilitar o planejamento financeiro pessoal por meio de simulações personalizadas, cálculos automatizados e orientações apresentadas em linguagem acessível.
+
+## ✨ Funcionalidades
+
+| Funcionalidade | Descrição |
+|---|---|
+| 📝 Simulação financeira | Questionário dividido em etapas para coleta de informações. |
+| 💰 Cálculos financeiros | Cálculo da economia mensal disponível. |
+| 🎯 Planejamento de metas | Identificação do valor necessário para alcançar um objetivo. |
+| 🤖 Diagnóstico com IA | Geração de insights financeiros utilizando Gemini. |
+| 💬 Chat inteligente | Conversação contextual sobre a simulação. |
+| 📚 Histórico | Consulta e exclusão de simulações anteriores. |
+| 💾 Persistência local | Armazenamento das informações no navegador. |
+| 🌙 Temas | Alternância entre modo claro e escuro. |
+
+## 🎥 Demonstração do projeto
+
+Conheça o funcionamento do FinZ.ai e veja como a aplicação utiliza cálculos financeiros e inteligência artificial para auxiliar no planejamento financeiro pessoal.
+
+<div align="center">
+
+<a href="https://www.youtube.com/watch?v=jPzx6-ru_1k">
+  <img src="https://img.youtube.com/vi/jPzx6-ru_1k/maxresdefault.jpg" width="85%" alt="Demonstração do FinZ.ai no YouTube"/>
+</a>
+
+### ▶️ Clique na imagem para assistir à demonstração completa!
+
+</div>
+
+## 🖥️ Telas da aplicação
+
+### Tema escuro
+
+![FinZ tema escuro](./public/tema-escuro.png.png)
+
+### Tema claro
+
+![FinZ tema claro](./public/tema-claro.png.png)
+
+### Resultado da simulação
+
+![Resultado FinZ](./public/resultado.png.png)
+
+### Histórico de simulações
+
+![Histórico FinZ](./public/historico.png.png)
+
+## ⚙️ Como funciona
+
+O funcionamento da aplicação combina processamento local e inteligência artificial.
 
 ```text
-Formulário em etapas
-        │
-        ▼
-Registro salvo no localStorage (id único)
-        │
-        ├──► Página de resultado: cálculos determinísticos no navegador
-        │
-        └──► Gemini: insight em JSON e respostas do chat
-                    │
-                    ▼
-            Insight e conversa salvos no mesmo registro
+       USUÁRIO
+          |
+          ▼
+   FORMULÁRIO EM ETAPAS
+          |
+          ▼
+   COLETA DE INFORMAÇÕES
+          |
+          ▼
+      LOCALSTORAGE
+          |
+          ├───────────────┐
+          ▼               ▼
+    CÁLCULOS          GOOGLE GEMINI
+   FINANCEIROS             |
+          |                ▼
+          |           INSIGHTS
+          |                |
+          └───────┬────────┘
+                  |
+                  ▼
+          RESULTADO FINAL
+                  |
+                  ▼
+          HISTÓRICO E CHAT
 ```
 
-1. O formulário coleta idade, renda, gastos fixos, lazer, onde há desperdício, meta, valor e prazo.
-2. Ao concluir, `useSimulationStorage` cria um registro com UUID e o armazena em `localStorage` na chave `simulation-data`.
-3. A rota `/resultado/:id` recupera esse registro e calcula:
-   - economia mensal disponível = renda − gastos fixos − lazer;
-   - valor necessário por mês = valor da meta ÷ prazo em meses.
-4. O card de insight cria um prompt com os dados, chama a API Gemini e persiste a resposta estruturada no registro.
-5. Perguntas do chat incluem o insight e o histórico da conversa para preservar o contexto. As mensagens também ficam persistidas no navegador.
+**Diferencial técnico:** os cálculos financeiros são realizados por funções próprias da aplicação. A inteligência artificial é utilizada para interpretar o cenário e apresentar orientações, não para determinar os resultados matemáticos.
 
-> Os cálculos apresentados pelo resultado não dependem da IA. A IA é usada apenas para explicar o cenário e responder às perguntas.
+## 🛠️ Tecnologias utilizadas
 
-## Estrutura do código
+### Frontend
 
-| Caminho | Responsabilidade |
-| --- | --- |
-| `src/main.tsx` | Inicializa React, tema e roteador. |
-| `src/router.tsx` | Declara as URLs da aplicação. |
-| `src/pages/` | Compõe as telas de formulário, resultado, histórico e chat. |
-| `src/components/features/Simulation/` | Implementa o questionário em etapas e sua barra de progresso. |
-| `src/components/features/SimulationResults/` | Exibe os cards de resultado e o insight. |
-| `src/components/features/Insight/` | Renderiza diagnóstico, chat, carregamento e erro. |
-| `src/components/shared/` | Componentes visuais reutilizáveis. |
-| `src/hooks/useSimulationStorage.tsx` | Encapsula leitura, criação, atualização e remoção no `localStorage`. |
-| `src/hooks/useInsight.tsx` | Controla a solicitação do insight, seus estados e a persistência. |
-| `src/services/aiService.ts` | Faz requisições ao Gemini e trata tentativas temporárias. |
-| `src/components/data/aiPrompt.ts` | Define o contrato do JSON esperado da IA e monta o prompt. |
-| `src/utils/` | Centraliza conversão de moeda e cálculos financeiros. |
-| `src/styles/theme.css` e `src/index.css` | Definem tokens de cor, temas e estilos globais. |
-
-## Rotas
-
-| URL | Tela |
-| --- | --- |
-| `/` | Nova simulação. |
-| `/resultado/:id` | Resultado e insight de uma simulação salva. |
-| `/historico` | Lista de simulações, com acesso aos detalhes e exclusão. |
-| `/chat/:id` | Página auxiliar para uma simulação; o chat principal está no card de insight do resultado. |
-
-## Execução local
-
-1. Instale o [Node.js](https://nodejs.org/).
-2. Instale as dependências:
-
-   ```bash
-   npm install
-   ```
-
-3. Crie `.env` na raiz, sem publicar a chave:
-
-   ```env
-   VITE_GEMINI_API_KEY=sua_chave_aqui
-   VITE_GEMINI_MODEL=gemini-3.6-flash
-   ```
-
-4. Inicie o projeto:
-
-   ```bash
-   npm run dev
-   ```
-
-5. Abra o endereço mostrado no terminal, normalmente `http://localhost:5173`.
-
-## Comandos úteis
-
-```bash
-npm install            # instala as dependências
-npm run dev            # inicia o projeto em ambiente de desenvolvimento
-npm test               # executa os testes automatizados
-npm run lint          # verifica estilo e problemas estáticos
-npm run build         # valida TypeScript e gera a versão de produção
-npm run preview       # serve localmente a versão gerada
-npm run format        # formata os arquivos com Prettier
-```
-
-## Tecnologias
-
-- React + TypeScript + Vite
+- React 19
+- TypeScript
+- Vite
 - React Router
 - Tailwind CSS
 - Lucide React
+
+### Inteligência artificial
+
 - Google Gemini API
-- `localStorage` do navegador
+- Prompts estruturados
+- Respostas em formato JSON
+- Validação das respostas da IA
 
-## Persistência e privacidade
+### Persistência e testes
 
-Os dados de simulações e conversas são mantidos apenas no `localStorage` do navegador usado. Limpar os dados do site remove o histórico. A chave Gemini é exposta ao bundle do cliente por usar a variável `VITE_`; para produção, o ideal é chamar a IA por um backend que mantenha a chave em segredo.
+- LocalStorage
+- Node.js Test Runner
+- TypeScript
+- ESLint
+- Prettier
+
+## 📂 Estrutura do projeto
+
+```text
+finz/
+│
+├── public/
+│   ├── historico.png.png
+│   ├── resultado.png.png
+│   ├── tema-claro.png.png
+│   └── tema-escuro.png.png
+│
+├── src/
+│   ├── components/
+│   │   ├── context/
+│   │   ├── data/
+│   │   ├── features/
+│   │   ├── layout/
+│   │   └── shared/
+│   │
+│   ├── hooks/
+│   ├── pages/
+│   ├── services/
+│   ├── styles/
+│   ├── utils/
+│   ├── main.tsx
+│   └── router.tsx
+│
+├── tests/
+│   └── finz.test.ts
+│
+├── package.json
+├── tsconfig.json
+└── vite.config.ts
+```
+
+## 🧠 Conceitos técnicos aplicados
+
+- Componentização e reutilização de interfaces.
+- Hooks personalizados.
+- Separação de responsabilidades.
+- Tipagem com TypeScript.
+- Gerenciamento de estados.
+- Manipulação de dados com LocalStorage.
+- Integração com API externa.
+- Tratamento de erros.
+- Validação de respostas estruturadas.
+- Testes automatizados de funções financeiras.
+
+## 🚀 Como executar o projeto
+
+### 1. Pré-requisitos
+
+- Node.js
+- npm
+- Git
+
+### 2. Clone o repositório
+
+```bash
+git clone https://github.com/alinesemela/finz.git
+```
+
+### 3. Entre na pasta
+
+```bash
+cd finz
+```
+
+### 4. Instale as dependências
+
+```bash
+npm install
+```
+
+### 5. Configure as variáveis de ambiente
+
+Crie um arquivo `.env` na raiz do projeto.
+
+```env
+VITE_GEMINI_API_KEY=sua_chave
+VITE_GEMINI_MODEL=gemini-3.6-flash
+```
+
+**Segurança:** não compartilhe sua chave de API nem publique o arquivo `.env`. Como a integração atual é realizada diretamente pelo frontend, a chave pode ficar exposta no código disponibilizado ao navegador. Para produção, recomenda-se migrar a chamada da IA para um backend seguro.
+
+### 6. Execute a aplicação
+
+```bash
+npm run dev
+```
+
+Acesse:
+
+```text
+http://localhost:5173
+```
+
+## 🧪 Testes automatizados
+
+Execute os testes:
+
+```bash
+npm test
+```
+
+Os testes contemplam:
+
+- Formatação e conversão de moedas.
+- Cálculos financeiros.
+- Cálculo de valores mensais.
+- Diagnósticos orçamentários.
+- Formatação de prazos.
+- Validação de respostas da inteligência artificial.
+
+## 🔗 Rotas da aplicação
+
+| Rota | Funcionalidade |
+|---|---|
+| `/` | Nova simulação financeira |
+| `/resultado/:id` | Resultado da simulação |
+| `/historico` | Histórico de simulações |
+| `/chat/:id` | Conversa relacionada à simulação |
+
+## 🔐 Privacidade
+
+As simulações e conversas são armazenadas localmente no navegador, por meio do LocalStorage.
+
+A limpeza dos dados do site pode remover essas informações.
+
+A integração atual com Gemini utiliza uma chave configurada por variável de ambiente no frontend. A utilização em produção exige uma camada de backend para proteção dessa credencial.
+
+## 👩‍💻 Desenvolvedora
+
+**Aline Semela**
+
+Desenvolvedora em formação, interessada em desenvolvimento de software, automação de processos e inteligência artificial.
+
+[![GitHub](https://img.shields.io/badge/GitHub-Aline_Semela-181717?style=for-the-badge&logo=github)](https://github.com/alinesemela)
+
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Aline_Semela-0A66C2?style=for-the-badge&logo=linkedin)](https://www.linkedin.com/in/aline-semela/)
+
+---
+
+<div align="center">
+
+### 💜 FinZ.ai
+
+Desenvolvido com tecnologia, criatividade e propósito.
+
+<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&color=0:0D1117,50:8957E5,100:0D1117&height=100&section=footer"/>
+
+</div>
