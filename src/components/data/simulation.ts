@@ -10,9 +10,11 @@ import {
 } from 'lucide-react'
 
 import type { InsightData } from '@/services/InsightData'
+import { parseCurrency } from '@/utils/currency'
 
 import type { FormStepProps } from '../features/Simulation/FormStep'
 
+// Fonte única das perguntas: o formulário usa esta ordem e estes metadados visuais.
 export const simulationFormStep = [
   {
     id: 'age',
@@ -71,8 +73,7 @@ export const simulationFormStep = [
       'Onde você acha que o seu dinheiro "some" mais rápido nas primeiras semanas do mês?',
     inputProps: {
       placeholder: 'ex: Seja honesto: rolês, frete grátis, doces ou lanches...',
-      prefix: ' ',
-      maxLength: 100, // Permitir que o usuário escreva a descrição do gasto
+      maxLength: 100,
     },
   },
   {
@@ -82,8 +83,7 @@ export const simulationFormStep = [
     question: 'Se sobrar dinheiro, o que você quer fazer?',
     inputProps: {
       placeholder: 'ex: viajar no fim do ano, comprar um celular novo...',
-      prefix: ' ',
-      maxLength: 100, // Aumentado para o usuário conseguir escrever o objetivo por extenso
+      maxLength: 100,
     },
   },
   {
@@ -134,9 +134,64 @@ export type ChatMessage = {
   createdAt: string
 }
 
+// Registro persistido: une os dados coletados aos resultados gerados posteriormente.
 export type SimulationRecord = SimulationFormData & {
   id: string
   createdAt: string
   insight?: InsightData
   messages?: ChatMessage[]
+}
+
+export function validateSimulationStep(
+  stepId: keyof SimulationFormData,
+  rawValue: string,
+): string | null {
+  const value = rawValue.trim()
+
+  if (!value) {
+    return 'Preencha este campo para continuar.'
+  }
+
+  switch (stepId) {
+    case 'age': {
+      const age = Number(value)
+      if (!Number.isInteger(age) || age < 16 || age > 100) {
+        return 'Informe uma idade inteira entre 16 e 100 anos.'
+      }
+      return null
+    }
+    case 'income': {
+      if (parseCurrency(value) <= 0) {
+        return 'Informe uma renda mensal maior que R$ 0,00.'
+      }
+      return null
+    }
+    case 'goalAmount': {
+      if (parseCurrency(value) <= 0) {
+        return 'Informe um valor de objetivo maior que R$ 0,00.'
+      }
+      return null
+    }
+    case 'expenses':
+    case 'debts': {
+      if (parseCurrency(value) < 0) {
+        return 'Informe um valor válido.'
+      }
+      return null
+    }
+    case 'spendingLeak':
+    case 'goalName': {
+      if (value.length < 2) {
+        return 'Escreva pelo menos 2 caracteres.'
+      }
+      return null
+    }
+    case 'goalDeadline': {
+      const months = Number(value)
+      if (!Number.isInteger(months) || months < 1 || months > 120) {
+        return 'Informe um prazo inteiro entre 1 e 120 meses.'
+      }
+      return null
+    }
+  }
 }

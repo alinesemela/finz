@@ -1,7 +1,9 @@
-import { parseCurrency } from '@/utils/currency'
+import { formatBRL } from '@/utils/currency'
+import { calcMonthlyRequired, calcMonthlySaving } from '@/utils/simulation'
 
 import type { SimulationRecord } from './simulation'
 
+// Contrato que a IA deve seguir para que o resultado seja convertido em InsightData.
 const RESPONSE_SCHEMA = `{
   "status": "verde" | "amarelo" | "vermelho",
   "diagnostico": "Uma análise curta e muito descontraída sobre a saúde financeira do usuário (máximo 3 parágrafos) usando o tom parceiro do FinZ.",
@@ -25,7 +27,9 @@ export function buildAIPrompt(simulation: SimulationRecord) {
     goalDeadline,
   } = simulation
 
-  const monthlySavingNeeded = parseCurrency(goalAmount) / parseInt(goalDeadline)
+  // Valores monetários ficam formatados no registro; convertemos antes de calcular.
+  const monthlySavingAvailable = calcMonthlySaving(simulation)
+  const monthlySavingNeeded = calcMonthlyRequired(goalAmount, goalDeadline)
 
   return `
 Você é o "FinZ", um educador financeiro especialista em finanças pessoais 
@@ -38,11 +42,12 @@ Aqui estão os dados da simulação financeira do usuário:
 - Renda mensal total (Pix da salvação): R$ ${income}
 - Gastos fixos (Boletos da realidade): R$ ${expenses}
 - Gastos com lazer (Ralo da grana): R$ ${debts}
+- Economia mensal disponível hoje: ${formatBRL(monthlySavingAvailable)}
 - Onde a grana some mais rápido (Sincericídio): "${spendingLeak}"
 - Objetivo do usuário: "${goalName}"
 - Custo total do objetivo: R$ ${goalAmount}
 - Prazo desejado: ${goalDeadline} meses
-- Valor que ele precisa poupar por mês para a meta: R$ ${monthlySavingNeeded.toFixed(2)}
+- Valor que precisa poupar por mês para a meta: ${formatBRL(monthlySavingNeeded)}
 
 Instruções de Comportamento e Tom de Voz:
 1. Todos os textos em português do Brasil.

@@ -5,22 +5,39 @@ import { useSimulationStorage } from '@/hooks/useSimulationStorage'
 import { getInsight } from '@/services/aiService'
 import type { InsightData } from '@/services/InsightData'
 
+interface InsightState {
+  simulationId: string
+  insight: InsightData | null
+  isLoading: boolean
+  error: string | null
+}
+
+/** Busca o insight uma vez, reutilizando a versão previamente salva quando existe. */
 export const useInsight = (id: string) => {
   const isRequestPending = useRef(false)
+  const activeIdRef = useRef(id)
   const { getFormData, updateSimulation } = useSimulationStorage()
 
-  const [insight, setInsight] = useState<InsightData | null>(() => {
-    const simulation = getFormData(id)
+  const [state, setState] = useState<InsightState>(() => ({
+    simulationId: id,
+    insight: getFormData(id)?.insight ?? null,
+    isLoading: false,
+    error: null,
+  }))
 
-    if (simulation?.insight) {
-      return simulation.insight
-    }
+  if (state.simulationId !== id) {
+    setState({
+      simulationId: id,
+      insight: getFormData(id)?.insight ?? null,
+      isLoading: false,
+      error: null,
+    })
+  }
 
-    return null
-  })
-
-  const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  useEffect(() => {
+    activeIdRef.current = id
+    isRequestPending.current = false
+  }, [id])
 
   // Necessário o uso do useCallback pois temos que colocar essa função
   // Como array de dependências do useEffect
@@ -29,32 +46,56 @@ export const useInsight = (id: string) => {
       const simulation = getFormData(simulationId)
 
       if (!simulation) {
-        setError('Simulação não encontrada.')
+        setState((prev) => ({
+          ...prev,
+          simulationId,
+          isLoading: false,
+          error: 'Simulação não encontrada.',
+        }))
         return
       }
 
       isRequestPending.current = true
-      setIsLoading(true)
-      setError(null)
+      setState((prev) => ({
+        ...prev,
+        simulationId,
+        isLoading: true,
+        error: null,
+      }))
 
       try {
         const prompt = buildAIPrompt(simulation)
         const data = await getInsight(prompt)
-        setInsight(data)
 
         updateSimulation(simulationId, {
           ...simulation,
           insight: data,
         })
-      } catch (error) {
-        setError(
-          error instanceof Error
-            ? error.message
-            : 'Erro ao gerar o diagnóstico. Tente novamente.',
-        )
+
+        if (activeIdRef.current === simulationId) {
+          setState({
+            simulationId,
+            insight: data,
+            isLoading: false,
+            error: null,
+          })
+        }
+      } catch (err) {
+        if (activeIdRef.current === simulationId) {
+          setState((prev) => ({
+            ...prev,
+            simulationId,
+            isLoading: false,
+            error:
+              err instanceof Error
+                ? err.message
+                : 'Erro ao gerar o diagnóstico. Tente novamente.',
+          }))
+        }
       } finally {
-        isRequestPending.current = false
-        setIsLoading(false)
+        if (activeIdRef.current === simulationId) {
+          isRequestPending.current = false
+        }
       }
     },
     [getFormData, updateSimulation],
@@ -62,12 +103,22 @@ export const useInsight = (id: string) => {
 
   useEffect(() => {
     // Evita loop infinito de requisições para a API do Gemini
-    if (insight || isLoading || error || isRequestPending.current) {
+    if (
+      state.insight ||
+      state.isLoading ||
+      state.error ||
+      isRequestPending.current
+    ) {
       return
     }
 
-    fetchInsight(id)
-  }, [id, insight, isLoading, error, fetchInsight])
+    void fetchInsight(id)
+  }, [id, state.insight, state.isLoading, state.error, fetchInsight])
 
-  return { insight, isLoading, error, fetchInsight }
+  return {
+    insight: state.insight,
+    isLoading: state.isLoading,
+    error: state.error,
+    fetchInsight,
+  }
 }

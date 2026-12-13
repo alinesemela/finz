@@ -6,6 +6,7 @@ import { SimulationFormPage } from './pages/SimulationFormPage'
 import { SimulationHistoryPage } from './pages/SimulationHistoryPage'
 import { SimulationResultsPage } from './pages/SimulationResultsPage'
 
+// O layout compartilhado mantém o cabeçalho; cada filho ocupa o <Outlet />.
 export const router = createBrowserRouter([
   {
     element: <RootLayout />,
@@ -29,6 +30,10 @@ export const router = createBrowserRouter([
       {
         path: '/chat/:id',
         element: <SimulationChatPage />,
+      },
+      {
+        path: '*',
+        element: <Navigate to="/" replace />,
       },
     ],
   },

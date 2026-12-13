@@ -1,6 +1,7 @@
 import { ArrowLeft } from 'lucide-react'
 import { Link, useParams } from 'react-router-dom'
 
+import { AIInsightsCard } from '@/components/features/SimulationResults/AIInsightsCard'
 import { PageHero } from '@/components/shared/PageHero'
 import { useSimulationStorage } from '@/hooks/useSimulationStorage'
 
@@ -40,10 +41,7 @@ export function SimulationChatPage() {
         title="Converse com o FinZ"
         subtitle={`Tire dúvidas sobre o seu plano para ${simulation.goalName || 'sua meta financeira'}.`}
       />
-      <p className="text-muted-foreground text-sm">
-        Use o card de insight no resultado da simulação para conversar com o
-        FinZ.
-      </p>
+      <AIInsightsCard key={id} simulationId={id} />
     </main>
   )
 }

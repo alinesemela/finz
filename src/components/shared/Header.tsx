@@ -1,5 +1,5 @@
 import { Calculator, Clock, Moon, Sun, TrendingUp } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 import { useTheme } from '@/hooks/useTheme'
 
@@ -8,13 +8,21 @@ import { Divider } from './Divider'
 
 export function Header() {
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   const { theme, toggleTheme } = useTheme()
 
   return (
     <header className="border-b border-(--border) px-6 py-3">
-      <nav className="flex items-center justify-between">
+      <nav
+        aria-label="Navegação principal"
+        className="flex items-center justify-between"
+      >
         {/* Logo */}
-        <div className="flex items-center gap-2">
+        <Link
+          to="/"
+          className="flex items-center gap-2 rounded-lg transition-opacity hover:opacity-85"
+          aria-label="Ir para página inicial do FinZ.ai"
+        >
           <div className="bg-primary flex h-9 w-9 items-center justify-center rounded-full">
             <Calculator size={20} className="text-primary-foreground" />
           </div>
@@ -22,20 +30,22 @@ export function Header() {
             <span className="text-muted-foreground font-medium">FinZ</span>
             <span className="font-extrabold">.ai</span>
           </span>
-        </div>
+        </Link>
 
         {/* Actions Buttons */}
         <div className="flex items-center gap-1">
           <Button
-            variant="secondary"
+            variant={pathname === '/' ? 'secondary' : 'ghost'}
             icon={TrendingUp}
+            aria-label="Nova Simulação"
             onClick={() => navigate('/')}
           >
             <span className="hidden sm:inline">Nova Simulação</span>
           </Button>
           <Button
-            variant="ghost"
+            variant={pathname === '/historico' ? 'secondary' : 'ghost'}
             icon={Clock}
+            aria-label="Histórico"
             onClick={() => navigate('/historico')}
           >
             <span className="hidden sm:inline">Histórico</span>
@@ -48,7 +58,7 @@ export function Header() {
             variant="ghost"
             icon={theme === 'light' ? Moon : Sun}
             onClick={toggleTheme}
-          ></Button>
+          />
         </div>
       </nav>
     </header>

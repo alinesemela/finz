@@ -19,10 +19,12 @@ export const SimulationForm = () => {
   const currentStep = simulationFormStep[currentStepIndex]
 
   const handleNextStep = (value: string) => {
+    // Cada etapa grava somente seu campo; o objeto completo só é salvo ao final.
     const updatedFormData = { ...formData, [currentStep.id]: value }
     setFormData(updatedFormData)
 
     if (currentStepIndex + 1 > totalSteps - 1) {
+      // A persistência devolve o id usado para abrir o resultado recém-criado.
       const id = saveFormData(updatedFormData)
       void navigate(`/resultado/${id}`)
       return
@@ -46,6 +48,7 @@ export const SimulationForm = () => {
       <FormStep
         key={currentStep.id}
         {...currentStep}
+        initialValue={formData[currentStep.id] ?? ''}
         onBack={handlePreviousStep}
         onNext={handleNextStep}
         hideBackButton={currentStepIndex === 0}

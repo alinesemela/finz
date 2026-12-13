@@ -24,38 +24,52 @@ export function InsightChat({ simulationId, insight }: InsightChatProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    // Mantém a última pergunta/resposta visível após cada atualização do chat.
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
   }, [messages, isLoading])
 
   const persist = (nextMessages: ChatMessage[]) => {
+    // Mensagens pertencem ao mesmo registro do insight, nunca a um estado global.
     const simulation = getFormData(simulationId)
     if (simulation)
       updateSimulation(simulationId, { ...simulation, messages: nextMessages })
   }
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const content = question.trim()
+  const sendQuestion = async (content: string) => {
     const simulation = getFormData(simulationId)
 
     if (!simulation || !content || isLoading) return
 
-    const userMessage: ChatMessage = {
-      author: 'user',
-      content,
-      createdAt: new Date().toISOString(),
-    }
-    const messagesWithQuestion = [...messages, userMessage]
-    const history = messages
+    const alreadyAppended =
+      messages[messages.length - 1]?.author === 'user' &&
+      messages[messages.length - 1]?.content === content
+
+    const baseHistory = alreadyAppended ? messages.slice(0, -1) : messages
+    const messagesWithQuestion: ChatMessage[] = alreadyAppended
+      ? messages
+      : [
+          ...messages,
+          {
+            author: 'user',
+            content,
+            createdAt: new Date().toISOString(),
+          },
+        ]
+
+    const history = baseHistory
+      // O histórico textual é enviado para o Gemini responder dentro do contexto.
       .map(
         ({ author, content: message }) =>
           `${author === 'user' ? 'Usuário' : 'FinZ'}: ${message}`,
       )
       .join('\n')
 
-    setMessages(messagesWithQuestion)
-    persist(messagesWithQuestion)
-    setQuestion('')
+    if (!alreadyAppended) {
+      setMessages(messagesWithQuestion)
+      persist(messagesWithQuestion)
+      setQuestion('')
+    }
+
     setError(null)
     setIsLoading(true)
 
@@ -73,12 +87,26 @@ export function InsightChat({ simulationId, insight }: InsightChatProps) {
       ]
       setMessages(nextMessages)
       persist(nextMessages)
-    } catch {
-      setError('Não foi possível responder agora. Tente novamente.')
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Não foi possível responder agora. Tente novamente.',
+      )
     } finally {
       setIsLoading(false)
     }
   }
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    await sendQuestion(question.trim())
+  }
+
+  const lastUserMessage =
+    messages[messages.length - 1]?.author === 'user'
+      ? messages[messages.length - 1].content
+      : null
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
@@ -137,7 +165,20 @@ export function InsightChat({ simulationId, insight }: InsightChatProps) {
           <SendHorizontal className="size-4" />
         </button>
       </form>
-      {error && <p className="px-5 pb-3 text-xs text-red-500">{error}</p>}
+      {error && (
+        <div className="flex items-center justify-between gap-2 px-5 pb-3 text-xs text-red-500">
+          <span>{error}</span>
+          {lastUserMessage && (
+            <button
+              type="button"
+              onClick={() => void sendQuestion(lastUserMessage)}
+              className="text-primary shrink-0 cursor-pointer font-semibold underline"
+            >
+              Tentar novamente
+            </button>
+          )}
+        </div>
+      )}
     </div>
   )
 }

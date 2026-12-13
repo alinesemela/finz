@@ -1,37 +1,61 @@
 # FinZ.ai — Educador Financeiro
 
-O FinZ.ai ajuda pessoas a organizar objetivos financeiros de forma simples e prática.
+O FinZ.ai ajuda a transformar uma meta financeira em um plano mensal simples. A pessoa informa renda, gastos, objetivo e prazo; o app calcula se o plano cabe no orçamento e usa o Gemini para criar um diagnóstico em linguagem acessível.
 
-## Telas da aplicação
+## Como a aplicação funciona
 
-### Tema claro e tema escuro
+```text
+Formulário em etapas
+        │
+        ▼
+Registro salvo no localStorage (id único)
+        │
+        ├──► Página de resultado: cálculos determinísticos no navegador
+        │
+        └──► Gemini: insight em JSON e respostas do chat
+                    │
+                    ▼
+            Insight e conversa salvos no mesmo registro
+```
 
-<p align="center">
-  <img src="./public/tema-claro.png.png" alt="Tela inicial do FinZ.ai no tema claro" width="48%" />
-  <img src="./public/tema-escuro.png.png" alt="Tela inicial do FinZ.ai no tema escuro" width="48%" />
-</p>
+1. O formulário coleta idade, renda, gastos fixos, lazer, onde há desperdício, meta, valor e prazo.
+2. Ao concluir, `useSimulationStorage` cria um registro com UUID e o armazena em `localStorage` na chave `simulation-data`.
+3. A rota `/resultado/:id` recupera esse registro e calcula:
+   - economia mensal disponível = renda − gastos fixos − lazer;
+   - valor necessário por mês = valor da meta ÷ prazo em meses.
+4. O card de insight cria um prompt com os dados, chama a API Gemini e persiste a resposta estruturada no registro.
+5. Perguntas do chat incluem o insight e o histórico da conversa para preservar o contexto. As mensagens também ficam persistidas no navegador.
 
-### Histórico de simulações
+> Os cálculos apresentados pelo resultado não dependem da IA. A IA é usada apenas para explicar o cenário e responder às perguntas.
 
-<p align="center">
-  <img src="./public/historico.png.png" alt="Página de histórico de simulações" width="80%" />
-</p>
+## Estrutura do código
 
-### Resultado da simulação
+| Caminho | Responsabilidade |
+| --- | --- |
+| `src/main.tsx` | Inicializa React, tema e roteador. |
+| `src/router.tsx` | Declara as URLs da aplicação. |
+| `src/pages/` | Compõe as telas de formulário, resultado, histórico e chat. |
+| `src/components/features/Simulation/` | Implementa o questionário em etapas e sua barra de progresso. |
+| `src/components/features/SimulationResults/` | Exibe os cards de resultado e o insight. |
+| `src/components/features/Insight/` | Renderiza diagnóstico, chat, carregamento e erro. |
+| `src/components/shared/` | Componentes visuais reutilizáveis. |
+| `src/hooks/useSimulationStorage.tsx` | Encapsula leitura, criação, atualização e remoção no `localStorage`. |
+| `src/hooks/useInsight.tsx` | Controla a solicitação do insight, seus estados e a persistência. |
+| `src/services/aiService.ts` | Faz requisições ao Gemini e trata tentativas temporárias. |
+| `src/components/data/aiPrompt.ts` | Define o contrato do JSON esperado da IA e monta o prompt. |
+| `src/utils/` | Centraliza conversão de moeda e cálculos financeiros. |
+| `src/styles/theme.css` e `src/index.css` | Definem tokens de cor, temas e estilos globais. |
 
-<p align="center">
-  <img src="./public/resultado.png.png" alt="Página de resultado com insight financeiro e chat" width="80%" />
-</p>
+## Rotas
 
-## O que o projeto faz
+| URL | Tela |
+| --- | --- |
+| `/` | Nova simulação. |
+| `/resultado/:id` | Resultado e insight de uma simulação salva. |
+| `/historico` | Lista de simulações, com acesso aos detalhes e exclusão. |
+| `/chat/:id` | Página auxiliar para uma simulação; o chat principal está no card de insight do resultado. |
 
-- Coleta renda, custos fixos, gastos com lazer e objetivo financeiro.
-- Calcula quanto sobra por mês e quanto é necessário guardar para atingir a meta.
-- Gera um insight financeiro personalizado com IA.
-- Permite fazer perguntas sobre cada simulação.
-- Salva simulações e conversas no navegador para consulta posterior.
-
-## Como executar a aplicação
+## Execução local
 
 1. Instale o [Node.js](https://nodejs.org/).
 2. Instale as dependências:
@@ -40,56 +64,39 @@ O FinZ.ai ajuda pessoas a organizar objetivos financeiros de forma simples e pr�
    npm install
    ```
 
-3. Crie o arquivo `.env` na raiz do projeto e informe sua chave da API Gemini:
+3. Crie `.env` na raiz, sem publicar a chave:
 
    ```env
    VITE_GEMINI_API_KEY=sua_chave_aqui
    VITE_GEMINI_MODEL=gemini-3.6-flash
    ```
 
-4. Inicie a aplicação:
+4. Inicie o projeto:
 
    ```bash
    npm run dev
    ```
 
-5. Abra o endereço mostrado no terminal, normalmente `http://localhost:5173`.
-
-## Tecnologias utilizadas
-
-- React
-- TypeScript
-- Vite
-- React Router
-- Tailwind CSS
-- Lucide React
-- Google Gemini API
-- LocalStorage do navegador
-
-## Melhorias implementadas
-
-- Separação entre economia mensal disponível e o valor mensal necessário para a meta.
-- Histórico responsivo com detalhes e exclusão de simulações.
-- Chat integrado ao insight financeiro, com carregamento, erro e rolagem automática.
-- Simulações e conversas persistidas no `localStorage`.
-- IA recebe dados da simulação, insight e histórico da conversa para responder com contexto.
-
-## Fluxo principal
-
-1. O usuário preenche os dados financeiros e define uma meta.
-2. O FinZ calcula a economia mensal disponível e o valor necessário para alcançá-la.
-3. A IA gera o diagnóstico e plano de ação.
-4. O usuário conversa com a IA sobre aquela simulação.
-5. A simulação fica salva no histórico e pode ser aberta ou excluída.
-
-## Aprendizados do desafio
-
-Durante o desenvolvimento, pratiquei formulários em etapas, rotas com React Router, cálculos financeiros, integração com IA, persistência com `localStorage`, estados de carregamento/erro e responsividade com Tailwind CSS.
+5. Abra a URL exibida pelo Vite, normalmente `http://localhost:5173`.
 
 ## Comandos úteis
 
 ```bash
-npm run build
-npm run lint
-npm run preview
+npm run lint          # verifica estilo e problemas estáticos
+npm run build         # valida TypeScript e gera a versão de produção
+npm run preview       # serve localmente a versão gerada
+npm run format        # formata os arquivos com Prettier
 ```
+
+## Tecnologias
+
+- React + TypeScript + Vite
+- React Router
+- Tailwind CSS
+- Lucide React
+- Google Gemini API
+- `localStorage` do navegador
+
+## Persistência e privacidade
+
+Os dados de simulações e conversas são mantidos apenas no `localStorage` do navegador usado. Limpar os dados do site remove o histórico. A chave Gemini é exposta ao bundle do cliente por usar a variável `VITE_`; para produção, o ideal é chamar a IA por um backend que mantenha a chave em segredo.
