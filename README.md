@@ -2,6 +2,12 @@
 
 O FinZ.ai ajuda a transformar uma meta financeira em um plano mensal simples. A pessoa informa renda, gastos, objetivo e prazo; o app calcula se o plano cabe no orçamento e usa o Gemini para criar um diagnóstico em linguagem acessível.
 
+## Demonstração
+
+[Assista à demonstração do FinZ.ai no YouTube](https://youtu.be/jPzx6-ru_1k)
+
+[![Demonstração do FinZ.ai](https://img.youtube.com/vi/jPzx6-ru_1k/maxresdefault.jpg)](https://youtu.be/jPzx6-ru_1k)
+
 ## Como a aplicação funciona
 
 ```text
