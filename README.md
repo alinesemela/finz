@@ -82,6 +82,9 @@ Registro salvo no localStorage (id único)
 ## Comandos úteis
 
 ```bash
+npm install            # instala as dependências
+npm run dev            # inicia o projeto em ambiente de desenvolvimento
+npm test               # executa os testes automatizados
 npm run lint          # verifica estilo e problemas estáticos
 npm run build         # valida TypeScript e gera a versão de produção
 npm run preview       # serve localmente a versão gerada
