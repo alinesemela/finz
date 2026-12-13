@@ -77,7 +77,7 @@ Registro salvo no localStorage (id único)
    npm run dev
    ```
 
-5. Abra a URL exibida pelo Vite, normalmente `http://localhost:5173`.
+5. Abra o endereço mostrado no terminal, normalmente `http://localhost:5173`.
 
 ## Comandos úteis
 
